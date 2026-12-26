@@ -4,7 +4,7 @@ import { Client } from '@stomp/stompjs'
 import SockJS from 'sockjs-client'
 import './App.css'
 
-const API_URL = 'http://localhost:8080'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 const MATCH_ID = 'demo'
 const BALLS_TOPIC = `/topic/matches/${MATCH_ID}/balls`
 
