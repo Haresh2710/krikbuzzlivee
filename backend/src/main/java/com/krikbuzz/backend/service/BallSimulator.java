@@ -114,18 +114,11 @@ public class BallSimulator {
         // Restore the active innings' delivery position.
         double overs = getCurrentOvers(match);
 
-        int currentOver = (int) overs;
+int totalBalls = oversToBalls(overs);
 
-        int currentBall = (int) Math.round(
-                (overs - currentOver) * 10
-        );
+int currentOver = totalBalls / 6;
 
-        currentBall++;
-
-        if (currentBall > 6) {
-            currentOver++;
-            currentBall = 1;
-        }
+int currentBall = (totalBalls % 6) + 1;
 
         // Generate legal cricket runs.
         int[] possibleRuns = {0, 1, 2, 3, 4, 6};
@@ -182,7 +175,7 @@ public class BallSimulator {
                 );
             }
 
-            match.setOversA(currentOver + currentBall / 10.0);
+            match.setOversA(ballsToOvers(totalBalls + 1));
 
         } else {
 
@@ -194,7 +187,7 @@ public class BallSimulator {
                 );
             }
 
-            match.setOversB(currentOver + currentBall / 10.0);
+            match.setOversB(ballsToOvers(totalBalls + 1));
         }
 
         matchRepository.save(match);
@@ -215,12 +208,7 @@ public class BallSimulator {
         );
     }
 
-    private double getCurrentOvers(Match match) {
-
-        return match.getCurrentInnings() == 1
-                ? match.getOversA()
-                : match.getOversB();
-    }
+    
 
     private void updateCurrentBattingTeam(Match match) {
 
@@ -231,16 +219,31 @@ public class BallSimulator {
         }
     }
 
-    private int oversToBalls(double overs) {
+   private double getCurrentOvers(Match match) {
 
-        int completedOvers = (int) overs;
+    return match.getCurrentInnings() == 1
+            ? match.getOversA()
+            : match.getOversB();
+}
 
-        int ballsInCurrentOver = (int) Math.round(
-                (overs - completedOvers) * 10
-        );
+private int oversToBalls(double overs) {
 
-        return completedOvers * 6 + ballsInCurrentOver;
-    }
+    int completedOvers = (int) overs;
+    int ballsInCurrentOver = (int) Math.round(
+            (overs - completedOvers) * 10
+    );
+
+    // Keep the ball count within a valid over.
+    ballsInCurrentOver = Math.max(0, Math.min(6, ballsInCurrentOver));
+
+    return completedOvers * 6 + ballsInCurrentOver;
+}
+
+private double ballsToOvers(int totalBalls) {
+
+    return (totalBalls / 6)
+            + (totalBalls % 6) / 10.0;
+}
 
     private boolean isInningsComplete(Match match) {
 
